@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#f5f5f4">
+<meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<script>
+  // 저장된 화면 테마(라이트/다크)를 첫 화면이 그려지기 전에 적용 — 깜빡임 방지
+  try { var t = localStorage.getItem('mahe_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <meta name="description" content="각자 스마트폰으로 함께 하는 거북이 알 낳기 주사위 게임">
 <title>Mahe for mobile</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='22' ry='16' fill='%2322c55e'/%3E%3Ccircle cx='52' cy='30' r='7' fill='%239fdc7c'/%3E%3C/svg%3E">
@@ -64,6 +70,11 @@
   <div class="sheet-box">
     <h3>설정</h3>
     <div id="menuExtra"></div>
+    <label class="row">화면 테마
+      <select id="selTheme">
+        <option value="auto">기기 설정 따라가기</option><option value="light">라이트</option><option value="dark">다크</option>
+      </select>
+    </label>
     <label class="row">그래픽 품질
       <select id="selQuality">
         <option value="auto">자동</option><option value="high">높음</option><option value="medium">보통</option><option value="low">낮음</option>

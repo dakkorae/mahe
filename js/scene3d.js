@@ -185,8 +185,9 @@ export function createScene(container, opts = {}) {
   renderer.domElement.setAttribute('aria-label', '마헤 3D 게임 보드');
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#8fdcf5');
-  scene.fog = new THREE.Fog('#8fdcf5', 34, 70);
+  const SKY = { light: '#8fdcf5', dark: '#12303d' };
+  scene.background = new THREE.Color(SKY[opts.dark ? 'dark' : 'light']);
+  scene.fog = new THREE.Fog(scene.background.getHex(), 34, 70);
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
   let elevation = 48 * Math.PI / 180;
@@ -715,6 +716,7 @@ export function createScene(container, opts = {}) {
     apply,
     resize,
     setQuality,
+    setDark(dark) { scene.background.set(SKY[dark ? 'dark' : 'light']); scene.fog.color.set(SKY[dark ? 'dark' : 'light']); },
     get quality() { return qualityName; },
     setLabels(fn) { labelFn = fn; for (const c of Object.keys(turtles)) ensureTurtle(c, labelFn(c)); },
     highlight(color) { ringColor = color; updateRing(); },

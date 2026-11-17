@@ -26,6 +26,22 @@ const colorDot = (color, letter = '', sm = false) => `<span class="dot${sm ? ' s
 const initial = name => (String(name || '?').trim()[0] || '?').toUpperCase();
 const DIE_FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
+// ---------- 화면 테마 (기기 설정 / 라이트 / 다크) ----------
+const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : !!(darkQuery && darkQuery.matches);
+}
+function applyTheme(choice) {
+  if (choice === 'light' || choice === 'dark') document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
+  app.scene && app.scene.setDark(isDark());
+}
+if (darkQuery) {
+  const onChange = () => app.scene && app.scene.setDark(isDark());
+  darkQuery.addEventListener ? darkQuery.addEventListener('change', onChange) : darkQuery.addListener(onChange);
+}
+
 // ---------- 앱 상태 ----------
 const app = {
   mode: null,            // 'online' | 'local'
@@ -95,6 +111,7 @@ async function loadScene() {
   let lastDrop = 0;
   app.scene = mod.createScene($('board'), {
     quality: q,
+    dark: isDark(),
     onDiceRolled: ev => { renderDice(ev.dice, ev.byCard ? ev.dice.length - 1 : -1); chime(E.isBust(ev.dice) ? 'bust' : 'dice'); },
     onFps: fps => {
       // 자동 품질: 프레임이 낮으면 한 단계씩 낮춘다
@@ -616,6 +633,7 @@ function showResult(state) {
 function openMenu() {
   $('selQuality').value = store('mahe_quality') || 'auto';
   $('chkSound').checked = soundOn();
+  $('selTheme').value = store('mahe_theme') || 'auto';
   $('btnLeave').textContent = app.mode === 'online' && isHost() ? '방 닫고 나가기' : '게임에서 나가기';
   const extra = $('menuExtra');
   extra.innerHTML = app.mode === 'online' ? `<p class="muted" style="margin:0 0 4px">방 ${esc(app.code)} · ${isHost() ? '내가 호스트' : '호스트 ' + esc((app.room.players[app.room.meta.hostUid] || {}).name || '?')}</p>` : '<p class="muted" style="margin:0 0 4px">한 기기 모드</p>';
@@ -694,6 +712,7 @@ $('selQuality').addEventListener('change', e => {
   if (app.scene) app.scene.setQuality(v === 'auto' ? 'high' : v);
 });
 $('chkSound').addEventListener('change', e => sound(e.target.checked));
+$('selTheme').addEventListener('change', e => { const v = e.target.value; store('mahe_theme', v === 'auto' ? null : v); applyTheme(v); });
 async function exitGame() {
   $('menu').hidden = true;
   if (app.mode === 'online') {
