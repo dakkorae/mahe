@@ -126,6 +126,15 @@ async function loadScene() {
   return app.scene;
 }
 
+// ---------- 반응형 2단 레이아웃 ----------
+// 휴대폰 세로: 한 줄로 쌓는다. PC·태블릿 가로·크롬북: 왼쪽(col-a) / 오른쪽(col-b) 두 단.
+// html 안의 '<!--col-->' 표시를 기준으로 두 단으로 나눈다.
+const COL = '<!--col-->';
+function layout(html, head = '') {
+  const [a, b = ''] = html.split(COL);
+  return `<div class="layout">${head ? `<div class="layout-head">${head}</div>` : ''}<div class="col col-a">${a}</div><div class="col col-b">${b}</div></div>`;
+}
+
 // ---------- 첫 화면 ----------
 function brand(withLogo = false) {
   return `<div class="brand">${withLogo ? '<img class="logo" src="assets/logo.png" alt="야자수 아래 거북이" width="480" height="440">' : ''}<h1>Mahe<small>FOR MOBILE</small></h1></div>`;
@@ -142,15 +151,27 @@ function showHome() {
     ? `<p class="notice">온라인 방을 쓰려면 <b>js/firebase-config.js</b>에 Firebase 설정값을 넣어야 해요 (SETUP.md 참고). 지금은 <b>한 기기로 하기</b>만 할 수 있어요.</p>`
     : app.onlineError ? `<p class="notice">${esc(app.onlineError)}</p>` : '';
   $('screen').className = 'screen wide';
-  $('screen').innerHTML = brand(true) + (invite && online ? `
-    <section class="card">
+  const rulesCard = `
+    <section class="card o4">
+      <h2>규칙 한눈에</h2>
+      <ol class="rules">
+        <li>주사위를 굴리고, 더 굴릴지 멈출지 정해요 (최대 3개).</li>
+        <li>합이 <b>7을 넘으면</b> 실패! 거북이가 뗏목으로 돌아가요.</li>
+        <li>멈추면 <b>합 × 주사위 개수</b>만큼 앞으로 가요.</li>
+        <li>다른 거북이 칸에 멈추면 등에 올라타요. 맨 위 거북이 주인이 결정해요.</li>
+        <li>21번 해변을 지나면 맨 위 거북이 주인이 알 카드를 가져가요.</li>
+        <li>카드가 다 떨어진 뒤 처음 21번을 지나면 7알 보너스와 함께 끝! 알이 많은 사람이 승리.</li>
+      </ol>
+    </section>`;
+  $('screen').innerHTML = layout(brand(true) + rulesCard + COL + (invite && online ? `
+    <section class="card o2">
       <div class="eyebrow">INVITATION</div>
       <h2>방 ${esc(invite)}에 초대받았어요</h2>
       <label class="field"><span>닉네임</span><input id="inName" maxlength="12" value="${esc(name)}" placeholder="예: 민지" autocomplete="nickname"></label>
       <button class="btn block" data-act="join" data-code="${esc(invite)}">참가하기</button>
       <p class="muted center" style="margin:10px 0 0"><a href="${esc(location.pathname)}">처음 화면으로</a></p>
     </section>` : `
-    <section class="card">
+    <section class="card o2">
       ${offlineNote}
       <label class="field"><span>닉네임</span><input id="inName" maxlength="12" value="${esc(name)}" placeholder="예: 민지" autocomplete="nickname"></label>
       <div class="stack">
@@ -162,22 +183,12 @@ function showHome() {
         </div>
       </div>
     </section>
-    <section class="card">
+    <section class="card o3">
       <h2>한 기기로 하기</h2>
       <p class="muted" style="margin-top:0">휴대폰 한 대를 돌려 가며 여러 명이 함께 해요. 인터넷 방이 없어도 돼요.</p>
       <button class="btn ghost block" data-act="hotseat">한 기기로 시작</button>
     </section>
-    <section class="card">
-      <h2>규칙 한눈에</h2>
-      <ol class="rules">
-        <li>주사위를 굴리고, 더 굴릴지 멈출지 정해요 (최대 3개).</li>
-        <li>합이 <b>7을 넘으면</b> 실패! 거북이가 뗏목으로 돌아가요.</li>
-        <li>멈추면 <b>합 × 주사위 개수</b>만큼 앞으로 가요.</li>
-        <li>다른 거북이 칸에 멈추면 등에 올라타요. 맨 위 거북이 주인이 결정해요.</li>
-        <li>21번 해변을 지나면 맨 위 거북이 주인이 알 카드를 가져가요.</li>
-        <li>카드가 다 떨어진 뒤 처음 21번을 지나면 7알 보너스와 함께 끝! 알이 많은 사람이 승리.</li>
-      </ol>
-    </section>`);
+`));
   const codeIn = $('inCode');
   if (codeIn) codeIn.addEventListener('input', () => { codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 4); });
 }
@@ -280,7 +291,7 @@ function renderLobby() {
 
   // 입력 중인 요소가 있으면 포커스를 잃지 않게 바뀐 부분만 다시 그리기 어렵기 때문에, 대기실은 단순 재렌더
   $('screen').className = 'screen wide';
-  $('screen').innerHTML = brand() + `
+  $('screen').innerHTML = layout(`
   <section class="card">
     <div class="eyebrow center">ROOM CODE</div>
     <div class="bigcode">${esc(app.code)}</div>
@@ -297,6 +308,7 @@ function renderLobby() {
     </ul>
     <p class="muted" style="margin:8px 0 0">${n <= 3 ? `2~3명이면 거북이를 <b>1인당 2마리</b>씩 자동으로 받아요.` : '1인당 거북이 1마리로 해요.'}</p>
   </section>
+  ${COL}
   <section class="card">
     <h2>내 거북이 색</h2>
     <div class="swatches">
@@ -313,7 +325,7 @@ function renderLobby() {
          ${n < 2 ? '<p class="muted center" style="margin:0">2명 이상 모이면 시작할 수 있어요</p>' : dup ? '<p class="muted center" style="margin:0">색이 겹치는 사람이 있어요</p>' : ''}`
       : '<p class="center muted" style="margin:0">호스트가 게임을 시작하길 기다리는 중…</p>'}
     <button class="btn ghost block" data-act="leave">${host ? '방 닫기' : '나가기'}</button>
-  </section>`;
+  </section>`, brand());
 }
 
 function settingsForm(s, readOnly) {
@@ -354,7 +366,7 @@ function showHotseatSetup() {
   }
   const s = { ...E.DEFAULT_SETTINGS, decisionSec: 30 };
   $('screen').className = 'screen wide';
-  $('screen').innerHTML = brand() + `
+  $('screen').innerHTML = layout(`
   <section class="card">
     <h2>함께 할 사람 (${hotseatRows.length}/7)</h2>
     <div id="hsList">
@@ -368,6 +380,7 @@ function showHotseatSetup() {
     <button class="btn ghost block small" data-act="hs-add" ${hotseatRows.length >= 7 ? 'disabled' : ''}>+ 사람 추가</button>
     <p class="muted" style="margin:8px 0 0">${hotseatRows.length <= 3 ? '2~3명이면 1인당 거북이 2마리씩이에요.' : '1인당 거북이 1마리예요.'}</p>
   </section>
+  ${COL}
   <section class="card" id="hsSettings">
     <h2>설정</h2>
     <label class="toggle"><span>변형 규칙<small>2·3번째 주사위 대신 알 카드 1장 사용</small></span><input type="checkbox" data-set="eggVariant"></label>
@@ -376,7 +389,7 @@ function showHotseatSetup() {
   <section class="card stack">
     <button class="btn block" data-act="hs-start">게임 시작</button>
     <button class="btn ghost block" data-act="home">처음 화면으로</button>
-  </section>`;
+  </section>`, brand());
   void s;
 }
 
