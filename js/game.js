@@ -1,5 +1,5 @@
 // Mahe for mobile — 턴 진행·동기화
-// 온라인: rooms/{code}/game 노드를 runTransaction으로 갱신한다.
+// 온라인: mahe/rooms/{code}/game 노드를 runTransaction으로 갱신한다.
 // 노드 모양: { version, roller, decider, phase, at, deadline, s }  (s = 엔진 상태 JSON 문자열)
 // 엔진 상태를 문자열로 저장하는 이유: Realtime Database는 빈 배열·null을 지워 버려
 // 그대로 저장하면 상태가 깨진다. 보안 규칙이 확인할 값(version, roller, decider)만 따로 꺼내 둔다.

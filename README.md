@@ -69,3 +69,15 @@ npx firebase-tools emulators:start --only auth,database --project demo-mahe
 - 행동 권한이 있는 기기가 주사위를 굴려 엔진으로 새 상태를 계산하고 `runTransaction`으로 기록.
   보안 규칙이 `version + 1`과 행동자(roller/decider/호스트)를 검사합니다.
 - 제한시간 초과·연결 끊김은 호스트 기기가 대신 처리합니다.
+
+## 통합 Firebase 프로젝트 (mobile board game)
+이 프로젝트(`mahe-for-mobile`)는 여러 보드게임이 함께 쓰는 서버입니다. 게임마다 데이터베이스 최상위 경로가 다릅니다.
+
+| 게임 | 경로 |
+|---|---|
+| 마헤 | `mahe/rooms` |
+| 텔레스트레이션 | `telestration/rooms` |
+| 라이어 게임 for Everyone | `liar_everyone/rooms` |
+| 라이어 게임 for Family | `liar_family/rooms` |
+
+`database.rules.json`이 모든 게임의 보안 규칙을 담고 있으니, 새 게임을 추가할 때는 여기에 새 경로를 덧붙이세요.

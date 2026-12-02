@@ -47,7 +47,7 @@ export async function initOnline() {
   return uid;
 }
 
-const roomPath = code => 'rooms/' + code;
+const roomPath = code => 'mahe/rooms/' + code;
 const r = path => fb.ref(db, path);
 
 function cleanName(name) { return String(name || '').trim().slice(0, 12); }
