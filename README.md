@@ -79,5 +79,7 @@ npx firebase-tools emulators:start --only auth,database --project demo-mahe
 | 텔레스트레이션 | `telestration/rooms` |
 | 라이어 게임 for Everyone | `liar_everyone/rooms` |
 | 라이어 게임 for Family | `liar_family/rooms` |
+| 원카드 클래식 | `onecard/rooms` |
+| 할뤼갈뤼 | `halligalli/rooms` |
 
 `database.rules.json`이 모든 게임의 보안 규칙을 담고 있으니, 새 게임을 추가할 때는 여기에 새 경로를 덧붙이세요.
